@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-3313
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.electronicopticalrepairops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-3313")
+  (:iri-base "https://itonami.cloud/ns/electronic-optical-repair-ops#")
+
+  (class :electronic-optical-repair-ops/RepairWorkOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:electronic-optical-repair-ops/DomainGovernedArtifact])
+    (:primary-key :electronic-optical-repair-ops/entityId)
+    (:required [:electronic-optical-repair-ops/entityId :electronic-optical-repair-ops/equipmentDesignation :electronic-optical-repair-ops/faultDescription :electronic-optical-repair-ops/priorityLevel :electronic-optical-repair-ops/openedAt :electronic-optical-repair-ops/isCalibrationRequired])
+    (:invariant "A repair work order may not advance to calibration phase unless all component rework records are marked complete and the assigned operator p")
+    (:meaning "Governance authority that enforces phase transitions and certification gates across the repair lifecycle."))
+
+  (class :electronic-optical-repair-ops/DiagnosticInstrument
+    (:extends [:kotoba/Resource])
+    (:implements [:electronic-optical-repair-ops/DomainGovernedArtifact])
+    (:primary-key :electronic-optical-repair-ops/entityId)
+    (:required [:electronic-optical-repair-ops/entityId :electronic-optical-repair-ops/instrumentModel :electronic-optical-repair-ops/calibrationExpiry :electronic-optical-repair-ops/accuracyClass :electronic-optical-repair-ops/lastVerificationDate])
+    (:invariant "The toleranceDeviation on any CalibrationCertificate must be less than or equal to the accuracyClass tolerance bound of the DiagnosticInstru")
+    (:meaning "Defines the metrological tolerance envelope within which a calibration certificate is valid."))
+
+  (class :electronic-optical-repair-ops/CalibrationCertificate
+    (:extends [:kotoba/Resource])
+    (:implements [:electronic-optical-repair-ops/DomainGovernedArtifact])
+    (:primary-key :electronic-optical-repair-ops/entityId)
+    (:required [:electronic-optical-repair-ops/entityId :electronic-optical-repair-ops/certificateNumber :electronic-optical-repair-ops/issuedAt :electronic-optical-repair-ops/toleranceDeviation :electronic-optical-repair-ops/isCertified])
+    (:invariant "Every RepairAuditLedgerEntry must have a ledgerSequence strictly greater than the maximum existing sequence, and isImmutable must be true on")
+    (:meaning "Ensures the append-only audit ledger maintains monotonic sequence and immutability guarantees."))
+
+  (class :electronic-optical-repair-ops/ComponentReworkRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:electronic-optical-repair-ops/DomainGovernedArtifact])
+    (:primary-key :electronic-optical-repair-ops/entityId)
+    (:required [:electronic-optical-repair-ops/entityId :electronic-optical-repair-ops/componentIdentifier :electronic-optical-repair-ops/reworkType :electronic-optical-repair-ops/performedAt :electronic-optical-repair-ops/costUnitPrice])
+    (:invariant "An operator profile must have certificationLevel >= the priorityLevel-derived requirement of the target RepairWorkOrder before any state-tra")
+    (:meaning "Enforces that only qualified operators with matching certification levels may execute actions on repair work orders."))
+
+  (class :electronic-optical-repair-ops/RepairAuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:electronic-optical-repair-ops/DomainGovernedArtifact])
+    (:primary-key :electronic-optical-repair-ops/entityId)
+    (:required [:electronic-optical-repair-ops/entityId :electronic-optical-repair-ops/ledgerSequence :electronic-optical-repair-ops/eventDescription :electronic-optical-repair-ops/recordedAt :electronic-optical-repair-ops/isImmutable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only immutable entry in the repair audit ledger recording state transitions and governance decisions."))
+
+  (class :electronic-optical-repair-ops/RepairOperatorProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:electronic-optical-repair-ops/DomainGovernedArtifact])
+    (:primary-key :electronic-optical-repair-ops/entityId)
+    (:required [:electronic-optical-repair-ops/entityId :electronic-optical-repair-ops/operatorName :electronic-optical-repair-ops/certificationLevel :electronic-optical-repair-ops/authorizedEquipmentClasses :electronic-optical-repair-ops/profileActivatedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A qualified operator profile governing which repair and calibration actions they are authorized to perform."))
+
+  (relation :electronic-optical-repair-ops/repairWorkOrderHasDiagnosticInstrument
+    (:from :electronic-optical-repair-ops/RepairWorkOrder)
+    (:to :electronic-optical-repair-ops/DiagnosticInstrument)
+    (:foreign-key :electronic-optical-repair-ops/entityId))
+
+  (relation :electronic-optical-repair-ops/repairWorkOrderHasComponentRework
+    (:from :electronic-optical-repair-ops/RepairWorkOrder)
+    (:to :electronic-optical-repair-ops/ComponentReworkRecord)
+    (:foreign-key :electronic-optical-repair-ops/entityId))
+
+  (relation :electronic-optical-repair-ops/repairWorkOrderHasCalibrationCertificate
+    (:from :electronic-optical-repair-ops/RepairWorkOrder)
+    (:to :electronic-optical-repair-ops/CalibrationCertificate)
+    (:foreign-key :electronic-optical-repair-ops/entityId))
+
+  (relation :electronic-optical-repair-ops/repairWorkOrderHasAuditLedgerEntries
+    (:from :electronic-optical-repair-ops/RepairWorkOrder)
+    (:to :electronic-optical-repair-ops/RepairAuditLedgerEntry)
+    (:foreign-key :electronic-optical-repair-ops/entityId))
+
+  (relation :electronic-optical-repair-ops/repairOperatorProfileOperatesRepairWorkOrder
+    (:from :electronic-optical-repair-ops/RepairOperatorProfile)
+    (:to :electronic-optical-repair-ops/RepairWorkOrder)
+    (:foreign-key :electronic-optical-repair-ops/entityId))
+
+  (action :electronic-optical-repair-ops/open-repair-work-order
+    (:target :electronic-optical-repair-ops/RepairWorkOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new repair work order for electronic or optical equipment, initializing the diagnostic phase and assigning priority."))
+
+  (action :electronic-optical-repair-ops/issue-calibration-certificate
+    (:target :electronic-optical-repair-ops/CalibrationCertificate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issues a calibration certificate after post-repair metrological verification passes tolerance thresholds."))
+
+  (action :electronic-optical-repair-ops/record-component-rework
+    (:target :electronic-optical-repair-ops/ComponentReworkRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs a component-level replacement, rework, or refurbishment event against an active repair work order."))
+
+  (action :electronic-optical-repair-ops/append-audit-ledger-entry
+    (:target :electronic-optical-repair-ops/RepairAuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the append-only audit ledger recording a governance or state-transition event."))
+
+  (action :electronic-optical-repair-ops/activate-operator-profile
+    (:target :electronic-optical-repair-ops/RepairOperatorProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates a qualified operator profile, granting authorization to perform repair and calibration actions on eligible equipment classes."))
+
+)
