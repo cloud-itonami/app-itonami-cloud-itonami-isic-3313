@@ -1,22 +1,16 @@
-export {
-  activateOperatorProfile,
-  appendAuditLedgerEntry,
-  issueCalibrationCertificate,
-  openRepairWorkOrder,
-  recordComponentRework,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  CalibrationCertificate,
-  ComponentReworkRecord,
-  DiagnosticInstrument,
-  RepairAuditLedgerEntry,
-  RepairOperatorProfile,
-  RepairWorkOrder,
+  RepositoryAnchor,
+  Isic3313ConceptNode,
+  Isic3313CrosswalkEdge,
+  Isic3313Receipt,
+  Isic3313SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
