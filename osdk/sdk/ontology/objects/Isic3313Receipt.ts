@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RepairWorkOrder } from './RepairWorkOrder.js';
+import type { Isic3313SchemeEntry } from './Isic3313SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,31 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CalibrationCertificate {
+export namespace Isic3313Receipt {
   export type PropertyKeys =
-    | 'certificateNumber'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCertified'
-    | 'issuedAt'
-    | 'toleranceDeviation'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly repairWorkOrders: $SingleLinkAccessor<RepairWorkOrder>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic3313SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CertificateNumber'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly certificateNumber: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,12 +58,6 @@ export namespace CalibrationCertificate {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +70,39 @@ export namespace CalibrationCertificate {
     /**
      *   property status: active
      *
-     *   display name: 'IsCertified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCertified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssuedAt'
+     *   display name: 'ReceiptId'
      */
-    readonly issuedAt: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ToleranceDeviation'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly toleranceDeviation: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,38 +115,44 @@ export namespace CalibrationCertificate {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CalibrationCertificate, CalibrationCertificate.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic3313Receipt, Isic3313Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CalibrationCertificate.Props = keyof CalibrationCertificate.Props,
-  > = $Osdk.Instance<CalibrationCertificate, OPTIONS, K>;
+    K extends keyof Isic3313Receipt.Props = keyof Isic3313Receipt.Props,
+  > = $Osdk.Instance<Isic3313Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CalibrationCertificate.Props = keyof CalibrationCertificate.Props,
+    K extends keyof Isic3313Receipt.Props = keyof Isic3313Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CalibrationCertificate extends $ObjectTypeDefinition {
+export interface Isic3313Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CalibrationCertificate';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic3313Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CalibrationCertificate.ObjectSet;
-    props: CalibrationCertificate.Props;
-    linksType: CalibrationCertificate.Links;
-    strictProps: CalibrationCertificate.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'CalibrationCertificate';
-    description: 'A certification record attesting that repaired equipment meets specified calibration tolerances.';
-    displayName: 'Calibration Certificate';
+    objectSet: Isic3313Receipt.ObjectSet;
+    props: Isic3313Receipt.Props;
+    linksType: Isic3313Receipt.Links;
+    strictProps: Isic3313Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic3313Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-3313.';
+    displayName: 'ISIC-3313 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,24 +160,24 @@ export interface CalibrationCertificate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      repairWorkOrders: $ObjectMetadata.Link<RepairWorkOrder, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic3313SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CertificateNumber'
+       *   display name: 'CanonicalTargetId'
        */
-      certificateNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,12 +193,6 @@ export interface CalibrationCertificate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +205,39 @@ export interface CalibrationCertificate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCertified'
+       *   display name: 'OntologyVerificationState'
        */
-      isCertified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssuedAt'
+       *   display name: 'ReceiptId'
        */
-      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ToleranceDeviation'
+       *   display name: 'RepositoryAnchorId'
        */
-      toleranceDeviation: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,22 +250,28 @@ export interface CalibrationCertificate extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.CalibrationCertificate';
+    rid: 'ri.Isic3313Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CalibrationCertificate = {
+export const Isic3313Receipt = {
   type: 'object',
-  apiName: 'CalibrationCertificate',
+  apiName: 'Isic3313Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CalibrationCertificate',
+    rid: 'ri.Isic3313Receipt',
   },
-} satisfies CalibrationCertificate & { internalDoNotUseMetadata: { rid: string } } as CalibrationCertificate;
+} satisfies Isic3313Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic3313Receipt;
